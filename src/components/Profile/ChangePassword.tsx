@@ -1,6 +1,11 @@
 import {useState} from "react";
 import {useAppDispatch, useAppSelector} from "../../app/hooks.ts";
-import {changePassword} from "../../features/api/accountApi.ts";
+import {
+    useChangePasswordMutation,
+    useFetchUserQuery
+} from "../../features/api/accountApi.ts";
+import {createToken} from "../../utils/constants.ts";
+import {setToken} from "../../features/slices/tokenSlice.ts";
 
 interface Props {
     close: () => void;
@@ -10,9 +15,10 @@ const ChangePassword = ({close}: Props) => {
     const [oldPassword, setOldPassword] = useState('');
     const [newPassword, setNewPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
-
+    const [changePassword, {isSuccess}] = useChangePasswordMutation()
     const dispatch = useAppDispatch();
-    const token = useAppSelector(state => state.token)
+    const token = useAppSelector(state => state.token);
+    const {data} = useFetchUserQuery(token)
 
     const handleClickClear = () => {
         setOldPassword('');
@@ -20,23 +26,25 @@ const ChangePassword = ({close}: Props) => {
         setConfirmPassword('');
     }
 
-    const handleClickSave = () => {
-        const decodedToken = atob(token.slice(6));
-        const passwordForChange = decodedToken.split(':').pop()
-        if(!oldPassword || !newPassword || !confirmPassword) {
-            alert('Fill all the fields')
+    if (isSuccess) {
+        dispatch(setToken(createToken(data!.login, newPassword)));
+    }
+
+    const handleClickSave = async () => {
+        if (!oldPassword || !newPassword || !confirmPassword) {
+            alert('Fill all the fields');
             return;
         }
-        if (oldPassword === passwordForChange) {
-            if (newPassword === confirmPassword) {
-                dispatch(changePassword(newPassword));
-            } else {
-                alert('new password and confirmed password are different');
-            }
-        }else {
-            alert('old password is not correct')
-            return
+        if (newPassword !== confirmPassword) {
+            alert('New password and confirmed password are different');
+            return;
         }
+        const response = await changePassword([newPassword, createToken(data!.login, oldPassword)]);
+        if ('error' in response) { 
+            alert('Old password is not correct');
+            return;
+        }
+        dispatch(setToken(createToken(data!.login, newPassword)));
         close();
 
     };

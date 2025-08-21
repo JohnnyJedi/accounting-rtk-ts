@@ -1,6 +1,5 @@
 import {useState} from "react";
-import {useAppDispatch} from "../../app/hooks.ts";
-import {updateUser} from "../../features/api/accountApi.ts";
+import {useUpdateUserMutation} from "../../features/api/accountApi.ts";
 
 
 interface Props {
@@ -10,20 +9,28 @@ interface Props {
 const EditProfile = ({close}: Props) => {
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
-    const dispatch = useAppDispatch();
+    const [login, setLogin] = useState('');
+    const [updateUser] = useUpdateUserMutation()
 
     const handleClickClear = () => {
         setFirstName('');
         setLastName('');
+        setLogin('');
     };
     const handleClickSave = () => {
-        dispatch(updateUser({firstName,lastName}));
+        updateUser({user: {firstName, lastName}, login});
         close();
     };
 
 
     return (
         <>
+            <label>Login:
+                <input type="text"
+                       onChange={(e) => setLogin(e.target.value)}
+                       value={login}
+                />
+            </label>
             <label>First Name:
                 <input
                     type="text"

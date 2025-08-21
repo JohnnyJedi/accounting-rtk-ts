@@ -1,7 +1,9 @@
 import {useState} from "react";
 
-import {registerUser} from "../../features/api/accountApi.ts";
+import { useRegisterUserMutation} from "../../features/api/accountApi.ts";
 import {useAppDispatch} from "../../app/hooks.ts";
+import {setToken} from "../../features/slices/tokenSlice.ts";
+import {createToken} from "../../utils/constants.ts";
 
 const Register = () => {
     const [login, setLogin] = useState('');
@@ -9,9 +11,18 @@ const Register = () => {
     const [firstName, setFirstName] = useState('');
     const [lastName, setLastName] = useState('');
     const dispatch = useAppDispatch();
+    const [registerUser,{isSuccess}] = useRegisterUserMutation()
+
+    if(isSuccess){
+        dispatch(setToken(createToken(login,password)))
+    }
 
     const handleClickRegister = () => {
-        dispatch(registerUser({login,password,firstName,lastName}))
+        if(!login || !password || !firstName || !lastName){
+            alert("Please fill all the fields");
+            return;
+        }
+       (registerUser({login, password, firstName, lastName}))
     };
     const handleClickClear = () => {
         setLogin('');

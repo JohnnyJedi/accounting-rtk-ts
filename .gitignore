@@ -9,6 +9,7 @@ lerna-debug.log*
 
 node_modules
 dist
+docker-compose.yaml
 dist-ssr
 *.local
 
